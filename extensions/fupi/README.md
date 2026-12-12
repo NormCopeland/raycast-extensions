@@ -60,7 +60,7 @@ Turning a link off stops it forwarding but keeps it, with its clicks, so you can
 
 ### Manage Domains
 
-![Manage Domains](metadata/fupi-4.png)
+![Manage Domains](metadata/fupi-5.png)
 
 Your plan's Fupi domains are always ready. To use your own, like `go.example.com`:
 
