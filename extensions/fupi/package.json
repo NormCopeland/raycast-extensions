@@ -21,9 +21,9 @@
     {
       "name": "apiKey",
       "type": "password",
-      "required": true,
-      "title": "API Key",
-      "description": "Make one in the Fupi app under API keys. It starts with lnk_live_.",
+      "required": false,
+      "title": "API Key (Optional)",
+      "description": "Leave blank to sign in with your Fupi account. Paid plans can use an API key from the Fupi app instead; it starts with lnk_live_.",
       "placeholder": "lnk_live_..."
     }
   ],
@@ -76,6 +76,70 @@
       "subtitle": "Fupi",
       "description": "See your short domains, add a custom domain, copy its DNS records and check its setup.",
       "mode": "view"
+    }
+  ],
+  "widgets": [
+    {
+      "name": "recent-links",
+      "title": "Recent Links",
+      "description": "Your newest or most-clicked Fupi links, ready to copy",
+      "interval": "30m",
+      "preferences": [
+        {
+          "name": "sort",
+          "type": "dropdown",
+          "required": false,
+          "title": "Show",
+          "description": "Which links the widget shows.",
+          "default": "newest",
+          "data": [
+            {
+              "title": "Newest",
+              "value": "newest"
+            },
+            {
+              "title": "Most Clicked",
+              "value": "clicks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "links-left",
+      "title": "Links Left",
+      "description": "How many new links your plan has left this month",
+      "interval": "1h"
+    },
+    {
+      "name": "link-clicks",
+      "title": "Link Clicks",
+      "description": "Daily clicks for your most-clicked Fupi links (paid plan)",
+      "interval": "1h",
+      "preferences": [
+        {
+          "name": "days",
+          "type": "dropdown",
+          "required": false,
+          "title": "Period",
+          "description": "How many days each chart covers.",
+          "default": "7",
+          "data": [
+            {
+              "title": "7 Days",
+              "value": "7"
+            },
+            {
+              "title": "30 Days",
+              "value": "30"
+            },
+            {
+              "title": "90 Days",
+              "value": "90"
+            }
+          ]
+        }
+      ]
     }
   ],
   "tools": [
@@ -321,8 +385,8 @@
     ]
   },
   "dependencies": {
-    "@raycast/api": "^1.104.3",
-    "@raycast/utils": "^2.2.2"
+    "@raycast/api": "^2.16.1",
+    "@raycast/utils": "^2.3.3"
   },
   "devDependencies": {
     "@raycast/eslint-config": "^2.1.1",

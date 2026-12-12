@@ -1,4 +1,7 @@
-import { createLink } from "../api";
+import { APP_URL, createLink } from "../api";
+import { needsWebApp } from "../quick";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth } from "../auth";
 
 type Input = {
   /**
@@ -24,6 +27,19 @@ type Input = {
 /**
  * Makes a new short link with Fupi and returns it. short_url is the link to give the user.
  */
-export default async function tool(input: Input) {
-  return createLink(input);
+async function tool(input: Input) {
+  try {
+    return await createLink(input);
+  } catch (e) {
+    if (!needsWebApp(e, input)) throw e;
+    // Fupi asked for a human check, which only the web app can show.
+    return {
+      created: false,
+      reason:
+        "Fupi asked for a quick human check before making this link. Give the user this address to finish in the Fupi web app.",
+      finish_in_web_app: `${APP_URL}/?url=${encodeURIComponent(input.url)}`,
+    };
+  }
 }
+
+export default withAccessToken(fupiAuth)(tool);

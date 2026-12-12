@@ -1,5 +1,7 @@
 import { Action, Tool } from "@raycast/api";
 import { deleteLink } from "../api";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth } from "../auth";
 
 type Input = {
   /**
@@ -22,7 +24,9 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => ({
 /**
  * Deletes a Fupi short link for good. To stop a link without losing it, use update-link with status "disabled" instead.
  */
-export default async function tool(input: Input) {
+async function tool(input: Input) {
   await deleteLink(input.id);
   return { deleted: input.shortUrl };
 }
+
+export default withAccessToken(fupiAuth)(tool);

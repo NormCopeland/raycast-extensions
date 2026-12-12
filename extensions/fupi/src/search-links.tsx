@@ -9,6 +9,8 @@ import {
   List,
   showToast,
   Toast,
+  popToRoot,
+  showHUD,
 } from "@raycast/api";
 import { showFailureToast, useCachedPromise } from "@raycast/utils";
 import { useState } from "react";
@@ -23,6 +25,8 @@ import {
 import EditLink from "./components/EditLink";
 import QrCode from "./components/QrCode";
 import LinkStats from "./components/LinkStats";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth, signOut, usesSignIn } from "./auth";
 
 const STATUS: Record<Link["status"], { label: string; color: Color }> = {
   active: { label: "Active", color: Color.Green },
@@ -33,7 +37,7 @@ const STATUS: Record<Link["status"], { label: string; color: Color }> = {
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString() : "Never";
 
-export default function Command() {
+function Command() {
   const [query, setQuery] = useState("");
   const [showDetail, setShowDetail] = useState(true);
 
@@ -258,6 +262,7 @@ export default function Command() {
                     onAction={revalidate}
                   />
                   <Action.OpenInBrowser title="Open Fupi" url={APP_URL} />
+                  <SignOutAction />
                 </ActionPanel.Section>
               </ActionPanel>
             }
@@ -265,5 +270,22 @@ export default function Command() {
         );
       })}
     </List>
+  );
+}
+
+export default withAccessToken(fupiAuth)(Command);
+
+function SignOutAction() {
+  if (!usesSignIn()) return null;
+  return (
+    <Action
+      title="Sign out of Fupi"
+      icon={Icon.Logout}
+      onAction={async () => {
+        await signOut();
+        await showHUD("Signed out of Fupi");
+        await popToRoot();
+      }}
+    />
   );
 }

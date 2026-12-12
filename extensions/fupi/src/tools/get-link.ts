@@ -1,4 +1,6 @@
 import { findLink } from "../api";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth } from "../auth";
 
 type Input = {
   /**
@@ -14,6 +16,8 @@ type Input = {
 /**
  * Reads one Fupi short link by its ending, with its id, destination, status and total clicks.
  */
-export default async function tool(input: Input) {
+async function tool(input: Input) {
   return findLink(input.key, input.domain);
 }
+
+export default withAccessToken(fupiAuth)(tool);

@@ -11,6 +11,8 @@ import {
   showToast,
   Toast,
   useNavigation,
+  popToRoot,
+  showHUD,
 } from "@raycast/api";
 import {
   showFailureToast,
@@ -30,6 +32,8 @@ import {
   removeDomain,
   setDomainRoot,
 } from "./api";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth, signOut, usesSignIn } from "./auth";
 
 const STATUS: Record<string, { label: string; color: Color }> = {
   active: { label: "Active", color: Color.Green },
@@ -68,7 +72,7 @@ function addAction(onAdded: () => void) {
   );
 }
 
-export default function Command() {
+function Command() {
   const { data, isLoading, revalidate } = useCachedPromise(listDomains, [], {
     onError: (e) => {
       showFailureToast(e, { title: "Could not load your domains" });
@@ -84,7 +88,7 @@ export default function Command() {
         title="No domains"
         actions={<ActionPanel>{addAction(revalidate)}</ActionPanel>}
       />
-      <List.Section title="Fupi Domain">
+      <List.Section title="Fupi Domains">
         {system.map((d) => (
           <List.Item
             key={d.id}
@@ -101,6 +105,7 @@ export default function Command() {
                   title="Open Domains in Fupi"
                   url={`${APP_URL}/domains`}
                 />
+                <SignOutAction />
               </ActionPanel>
             }
           />
@@ -292,6 +297,7 @@ function CustomDomainItem({
               title="Open Domains in Fupi"
               url={`${APP_URL}/domains`}
             />
+            <SignOutAction />
             {domain.status !== "blocked" ? (
               <Action
                 title="Remove Domain"
@@ -417,5 +423,22 @@ function SetRoot({
         {...itemProps.url}
       />
     </Form>
+  );
+}
+
+export default withAccessToken(fupiAuth)(Command);
+
+function SignOutAction() {
+  if (!usesSignIn()) return null;
+  return (
+    <Action
+      title="Sign out of Fupi"
+      icon={Icon.Logout}
+      onAction={async () => {
+        await signOut();
+        await showHUD("Signed out of Fupi");
+        await popToRoot();
+      }}
+    />
   );
 }

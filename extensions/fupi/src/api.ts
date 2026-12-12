@@ -1,7 +1,9 @@
-import { environment, getPreferenceValues } from "@raycast/api";
+import { environment } from "@raycast/api";
+import { getAccessToken } from "@raycast/utils";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { signOut } from "./auth";
 
 export const APP_URL = "https://app.fupi.to";
 const API_URL = `${APP_URL}/v1`;
@@ -55,15 +57,27 @@ export class FupiError extends Error {
   }
 }
 
+let ownToken: { token: string; type: "oauth" | "personal" } | undefined;
+
+/**
+ * For widgets, which run without withAccessToken: use this token for every
+ * request from now on. Commands and AI tools leave it unset.
+ */
+export function setToken(token: string, type: "oauth" | "personal") {
+  ownToken = { token, type };
+}
+
 async function request(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  const { apiKey } = getPreferenceValues<Preferences>();
+  // Set by withAccessToken (the API key, or the token from signing in), or by
+  // setToken in a widget.
+  const { token, type } = ownToken ?? getAccessToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
-      Authorization: `Bearer ${apiKey.trim()}`,
+      Authorization: `Bearer ${token}`,
       ...(init.body ? { "Content-Type": "application/json" } : {}),
       ...init.headers,
     },
@@ -81,9 +95,16 @@ async function request(
   } catch {
     // Not JSON; keep the generic message.
   }
-  if (code === "unauthorized")
-    message =
-      "The API key is missing, wrong or revoked. Check it in the extension preferences.";
+  if (code === "unauthorized") {
+    if (type === "personal") {
+      message =
+        "The API key is wrong or revoked. Fix it in the extension preferences, or clear it to sign in instead.";
+    } else {
+      // The session ended or was revoked: forget it so the next run signs in again.
+      await signOut();
+      message = "Your Fupi sign-in has ended. Sign in again to continue.";
+    }
+  }
   throw new FupiError(code, message, res.status);
 }
 
@@ -147,6 +168,25 @@ export function findLink(key: string, domain?: string): Promise<Link> {
 }
 
 /** The link's page in the Fupi web app. */
+/** How much of the plan's allowance of new links is used (GET /v1/usage). */
+export interface Usage {
+  plan: string;
+  plan_name: string;
+  /** Null when the plan has no monthly limit. */
+  links_per_month: number | null;
+  links_this_month: number;
+  links_remaining: number | null;
+  resets_at: string;
+  /** New links allowed in any 24 hours while the account is new; else null. */
+  links_per_day: number | null;
+  /** Links made in the last 24 hours (a rolling day). */
+  links_today: number;
+}
+
+export function getUsage(): Promise<Usage> {
+  return json("/usage");
+}
+
 export const linkPage = (link: Pick<Link, "id">) =>
   `${APP_URL}/links/${link.id}`;
 

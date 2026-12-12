@@ -1,4 +1,6 @@
 import { getStats } from "../api";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth } from "../auth";
 
 type Input = {
   /**
@@ -16,7 +18,9 @@ type Input = {
 /**
  * Click statistics for one link: people per day (clicks and QR scans counted apart), top countries, devices and referrers, the total, and bots left out. Part of the paid plan.
  */
-export default async function tool(input: Input) {
+async function tool(input: Input) {
   const days = Math.min(Math.max(Math.round(input.days ?? 30), 1), 365);
   return getStats(input.id, days);
 }
+
+export default withAccessToken(fupiAuth)(tool);

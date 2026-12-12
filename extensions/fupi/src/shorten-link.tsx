@@ -16,6 +16,9 @@ import { showFailureToast, useCachedPromise, useForm } from "@raycast/utils";
 import { useEffect, useState } from "react";
 import { APP_URL, createLink, findUrl, linkPage, listDomains } from "./api";
 import { findSourceUrl, SOURCE_LABEL } from "./source";
+import { handOff, needsWebApp } from "./quick";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth } from "./auth";
 
 interface Values {
   url: string;
@@ -26,9 +29,7 @@ interface Values {
 
 const KEY_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
-export default function Command(
-  props: LaunchProps<{ arguments: Arguments.ShortenLink }>,
-) {
+function Command(props: LaunchProps<{ arguments: Arguments.ShortenLink }>) {
   const args = props.arguments;
   const [found, setFound] = useState<string>();
   const { data: domains, isLoading } = useCachedPromise(listDomains, [], {
@@ -74,6 +75,11 @@ export default function Command(
           }),
       };
     } catch (e) {
+      if (needsWebApp(e, { url: values.url, key: values.key.trim() })) {
+        toast.hide();
+        await handOff(values.url.trim());
+        return;
+      }
       const failure = await showFailureToast(e, {
         title: "Could not shorten the link",
       });
@@ -163,3 +169,5 @@ export default function Command(
     </Form>
   );
 }
+
+export default withAccessToken(fupiAuth)(Command);

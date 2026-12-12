@@ -1,5 +1,7 @@
 import { Tool } from "@raycast/api";
 import { updateLink } from "../api";
+import { withAccessToken } from "@raycast/utils";
+import { fupiAuth } from "../auth";
 
 type Input = {
   /**
@@ -47,7 +49,9 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => {
 /**
  * Changes a Fupi short link: its destination, ending, note, or whether it is on. Only the fields given change.
  */
-export default async function tool(input: Input) {
+async function tool(input: Input) {
   const { id, url, key, note, status } = input;
   return updateLink(id, { url, key, note, status });
 }
+
+export default withAccessToken(fupiAuth)(tool);
